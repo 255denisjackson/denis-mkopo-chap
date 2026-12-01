@@ -166,6 +166,22 @@ footer{background:var(--ink)}
 .prog li.on,.prog li.done{border-color:var(--amber)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--amber:#1f9a68}}
 :root[data-theme="dark"]{--amber:#1f9a68}
+
+/* loans area: desktop rearrangement */
+.loan-side{display:flex;flex-wrap:wrap;gap:18px 30px;margin-top:24px;align-items:center}
+.loan-side .big b{display:block;font:800 2.3rem "Fraunces",serif;color:var(--amber);line-height:1}
+.loan-side .big span{font-size:.85rem;color:var(--mut)}
+@media(min-width:960px){
+#loans .wrap{display:grid;grid-template-columns:minmax(300px,.85fr) 1.5fr;column-gap:56px;grid-template-rows:auto auto auto 1fr;align-items:start}
+#loans h2,#loans .lead,#loans .loan-side{grid-column:1}
+#loans .loan-side{margin-top:28px}.loan-side .btn{flex-basis:100%;text-align:center;margin-top:8px}
+#loans .cards{grid-column:2;grid-row:1/span 4;margin-top:0;grid-template-columns:1fr;gap:16px}
+#loans .card.loan{display:grid;grid-template-columns:64px 1fr auto;column-gap:20px;align-items:center;padding:22px 26px}
+#loans .card.loan::before{grid-column:1;grid-row:1/span 2;margin:0}
+#loans .card.loan h3{grid-column:2;grid-row:1;margin:0}
+#loans .card.loan p{grid-column:2;grid-row:2;margin:4px 0 0}
+#loans .card.loan .tag{grid-column:3;grid-row:1/span 2;white-space:nowrap}
+}
 </style>
 </head>
 <body>
@@ -209,6 +225,7 @@ footer{background:var(--ink)}
 <section id="loans"><div class="wrap">
 <h2 data-sw="Mikopo minne, mchakato mmoja wazi">Four loans, one clear process</h2>
 <p class="lead">Loans go up to TZS 70,000,000 with a car card as collateral, except the gas installation loan, which is capped at TZS 2,000,000. We serve all regions of Tanzania and handle all car categories A to E.</p>
+<div class="loan-side"><div class="big"><b>70M</b><span data-sw="TZS, kiwango cha juu">TZS maximum</span></div><div class="big"><b>3.5%</b><span data-sw="kwa mwezi, salio linalopungua">per month, reducing balance</span></div><div class="big"><b>24h</b><span data-sw="hadi 48, baada ya ukaguzi">to 48h after inspection</span></div><a class="btn" href="#apply" data-sw="Omba mkopo">Apply for a loan</a></div>
 <div class="cards">
 <div class="card loan"><span class="tag">Hadi milioni 70</span><h3>Mkopo wa fedha cash</h3><p>Cash loan secured by your car. Funds are sent to your mobile phone after verification.</p></div>
 <div class="card loan"><span class="tag">Hadi milioni 70</span><h3>Mkopo wa kununua gari</h3><p>Buy from a yard in Tanzania or import from abroad, up to TZS 70 million. You pay a share, we pay the rest.</p></div>
@@ -309,7 +326,7 @@ footer{background:var(--ink)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-var PHONE="255000000000"; // owner: replace with the real WhatsApp number, digits only
+var PHONE="255622531766"; // owner: WhatsApp number, digits only
 function phoneText(){return "+"+PHONE.replace(/^(\d{3})(\d{3})(\d{3})(\d{3})$/,"$1 $2 $3 $4")}
 var $=function(i){return document.getElementById(i)};
 function fmt(n){return Number(n).toLocaleString("en-US")}
