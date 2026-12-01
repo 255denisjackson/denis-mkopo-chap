@@ -198,6 +198,7 @@ footer{background:var(--ink)}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .mix{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--line);margin:12px 0 4px}
 .mix i{display:block;width:0;transition:width .5s}.mix .a{background:var(--amber)}.mix .b{background:#e6b422}.mix .c{background:#8fc4a8}
+.dlrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .sch{max-height:260px;overflow:auto;margin-top:10px}#sch{width:100%;border-collapse:collapse;font-size:.8rem}
 #sch th,#sch td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line)}#sch th{position:sticky;top:0;background:var(--card);color:var(--mut)}#sch td:first-child,#sch th:first-child{text-align:left}
 .fav{position:absolute;left:10px;top:10px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#9aa8a0;font-size:1.2rem;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}.fav.on{color:#e0405a}
@@ -243,9 +244,8 @@ ul.tick.chk li{cursor:pointer}ul.tick.chk li::before{content:"\25CB";font-weight
 <input type="hidden" id="lt" value="new"><input type="hidden" id="mon" value="24">
 <details class="bkd" id="opt"><summary>Deductions (valuation fee, other charges)</summary><label for="vf">Valuation fee (TZS)</label><input id="vf" type="number" min="0" step="1000" value="0" inputmode="numeric"><label for="oc">Other charges, installation transport (TZS)</label><input id="oc" type="number" min="0" step="1000" value="0" inputmode="numeric"></details>
 <div class="out"><span class="small">Your estimated monthly installment</span><strong id="pay">—</strong><span class="small" id="tot"></span></div>
-<div class="mix" id="mix" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i></div><span class="small" id="mixl"></span>
 <details class="bkd"><summary>See the full breakdown</summary><dl id="bk"></dl></details>
-<details class="bkd"><summary>Month-by-month schedule</summary><div class="sch"><table id="sch"></table></div></details>
+<details class="bkd"><summary>Month-by-month schedule</summary><div class="dlrow"><button class="btn sm" id="dlsch" type="button">Download image</button><button class="btn sm ghost" id="dlcsv" type="button">Download Excel (CSV)</button></div><div class="sch"><table id="sch"></table></div></details>
 <a class="btn full" id="useit" href="#apply" data-sw="Omba mkopo huu">Apply for this loan</a>
 <button class="btn ghost full" id="dlcard" type="button" data-sw="Pakua kadi ya malipo">Download payment card</button>
 <p class="small">Estimate only. Interest is 3.5% per month on the reducing balance. The installment includes fees, insurance, tracking monitoring and maintenance. If you finish early, interest stops immediately.</p>
@@ -406,43 +406,43 @@ calc();
 
 /* downloadable payment card */
 function rr(x,a,b,w,h,r,fill){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();if(fill){x.fillStyle=fill;x.fill()}}
+function saveCanvas(c,name){c.toBlob(function(b){if(!b){toast("Could not create the file");return}
+  var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();toast("Downloaded")},"image/png")}
+function skin(x,W,H,title,tag){
+ var F='"Fraunces",Georgia,"Times New Roman",serif',B='"DM Sans","Segoe UI",Arial,sans-serif';
+ var t=function(s,a,b,font,col,al){x.font=font;x.fillStyle=col;x.textAlign=al||"left";x.fillText(s,a,b)};
+ x.fillStyle="#062a1b";x.fillRect(0,0,W,H);
+ var g=x.createLinearGradient(30,30,W-30,H-30);g.addColorStop(0,"#0a3d2b");g.addColorStop(1,"#0b5a3b");
+ rr(x,30,30,W-60,H-60,30,g);
+ var d=new Date(),ref="DMC-"+d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2)+"-"+Math.floor(1000+Math.random()*9000);
+ x.fillStyle="#ffd35a";x.beginPath();x.arc(110,104,30,0,Math.PI*2);x.fill();t("D",110,116,"800 32px "+F,"#0a3d2b","center");
+ t("Denis Mkopo Chap",156,110,"800 36px "+F,"#eaf7ef");t(title,156,140,"400 18px "+B,"#9fd0b4");
+ x.strokeStyle="#ffd35a";x.lineWidth=2.5;rr(x,W-66-170,70,170,38,19);x.stroke();t(tag,W-66-85,95,"700 16px "+B,"#ffd35a","center");
+ t("Ref "+ref,W-66,140,"700 16px "+B,"#9fd0b4","right");
+ t(d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),W-66,162,"400 16px "+B,"#9fd0b4","right");
+ x.fillStyle="rgba(255,255,255,.12)";x.fillRect(66,184,W-132,2);
+ return {t:t,F:F,B:B}}
+function footerBand(x,W,H,y,t,F,B){x.save();rr(x,30,30,W-60,H-60,30);x.clip();x.fillStyle="#ffd35a";x.fillRect(30,y,W-60,H-30-y);x.restore();t("Powered by Denis Jackson",W/2,y+58,"800 28px "+F,"#0a3d2b","center")}
 function card(){
  if(!last||!last.rows){toast("Enter a loan amount first");return}
- var L=last,W=900,rows=L.rows,F='"Fraunces",Georgia,"Times New Roman",serif',B='"DM Sans","Segoe UI",Arial,sans-serif',G="#0a3d2b",GL="#eef6f1",MUT="#4f6358",LN="#e1ece5",m=function(v){return "TZS "+fmt2(v)};
- var key={"Capitalized loan":1,"Total interest":1,"Total loan payable":1,"Monthly installment payable":1};
- var H=1044+rows.length*40;
- var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
- var t=function(s,a,b,font,col,al){x.font=font;x.fillStyle=col;x.textAlign=al||"left";x.fillText(s,a,b)};
+ var L=last,W=900,rows=L.rows,m=function(v){return "TZS "+fmt2(v)},H=896+rows.length*40;
+ var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d"),k=skin(x,W,H,"Quick car-backed loans","LOAN QUOTE"),t=k.t,F=k.F,B=k.B;
  var fit=function(s,a,b,px,wt,col,maxW,al){while(px>12){x.font=wt+" "+px+"px "+F;if(x.measureText(s).width<=maxW)break;px--}t(s,a,b,wt+" "+px+"px "+F,col,al)};
- x.fillStyle="#dcebe2";x.fillRect(0,0,W,H);
- x.save();rr(x,36,36,W-72,H-72,28,"#ffffff");x.clip();
- var d=new Date(),ref="DMC-"+d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2)+"-"+Math.floor(1000+Math.random()*9000);
- x.fillStyle=G;x.beginPath();x.arc(112,108,32,0,Math.PI*2);x.fill();t("D",112,120,"800 34px "+F,"#ffffff","center");
- t("Denis Mkopo Chap",162,112,"800 36px "+F,G);
- t("Quick car-backed loans",162,142,"400 19px "+B,MUT);
- x.strokeStyle=G;x.lineWidth=2.5;rr(x,W-72-176,76,176,38,19);x.stroke();t("LOAN QUOTE",W-72-88,101,"700 16px "+B,G,"center");
- t("Ref "+ref,W-72,142,"700 17px "+B,G,"right");
- t(d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),W-72,166,"400 17px "+B,MUT,"right");
- x.fillStyle=G;x.fillRect(72,190,W-144,6);
- t("MONTHLY INSTALLMENT",72,254,"700 18px "+B,"#2c7a58");
- fit(m(L.inst),72,326,60,"800",G,W-144);
- t("for "+L.n+" months at 3.50% per month on a reducing balance",72,364,"400 20px "+B,MUT);
- var fees=Math.max(0,L.tot-L.P-L.intr),parts=[[L.P,G,"Loan"],[fees,"#e6b422","Fees"],[L.intr,"#8fc4a8","Interest"]],bx=72,bw=W-144;
- x.save();rr(x,72,412,bw,26,13);x.clip();parts.forEach(function(q){var w=q[0]/L.tot*bw;x.fillStyle=q[1];x.fillRect(bx,412,w,26);bx+=w});x.restore();
- parts.forEach(function(q,i){var lx=72+i*252;rr(x,lx,458,14,14,4,q[1]);t(q[2]+" "+Math.round(q[0]/L.tot*100)+"%",lx+22,471,"700 17px "+B,G);t(m(q[0]),lx,498,"400 17px "+B,MUT)});
- var sum=[["Loan amount",m(L.P)],["You receive",m(L.disb)],["Repayment period",L.n+" months"],["Total payable",m(L.tot)],["Total interest",m(L.intr)],["Effective rate p.a.",(FEES.rate*1200).toFixed(2)+"%"]];
- sum.forEach(function(q,i){var sx=72+(i%2)*398,sy=544+Math.floor(i/2)*78;t(q[0],sx,sy,"500 17px "+B,MUT);fit(q[1],sx,sy+34,26,"800",G,370)});
- x.fillStyle=LN;x.fillRect(72,780,W-144,2);
- t("Full breakdown",72,826,"800 28px "+F,G);
- rows.forEach(function(r,i){var ry=846+i*40,k=key[r[0]];if(k)rr(x,64,ry,W-128,40,8,GL);t(r[0],84,ry+27,(k?"700":"400")+" 19px "+B,k?G:MUT);t(typeof r[1]==="number"?fmt2(r[1]):r[1],W-84,ry+27,"700 19px "+B,G,"right");if(!k){x.fillStyle=LN;x.fillRect(72,ry+39,W-144,1)}});
- var y5=846+rows.length*40+30;
- t("Estimate only. Final terms are confirmed after valuation and approval.",W/2,y5,"400 17px "+B,MUT,"center");
- t(phoneText()+"  \u00b7  Dar es Salaam, Tanzania  \u00b7  Open 24 hours",W/2,y5+28,"700 17px "+B,G,"center");
- x.fillStyle=G;x.fillRect(36,y5+52,W-72,100);
- t("Powered by Denis Jackson",W/2,y5+112,"800 28px "+F,"#ffffff","center");
- x.restore();
- c.toBlob(function(b){if(!b){toast("Could not create the card");return}
-  var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="denis-mkopo-chap-quote-"+Date.now()+".png";document.body.appendChild(a);a.click();a.remove();toast("Payment card downloaded")},"image/png")}
+ x.save();rr(x,66,210,W-132,190,26,"#0f5238");x.clip();x.fillStyle="rgba(255,211,90,.10)";x.beginPath();x.arc(W-120,230,120,0,Math.PI*2);x.fill();x.beginPath();x.arc(W-60,330,70,0,Math.PI*2);x.fill();x.restore();
+ t("MONTHLY INSTALLMENT",96,254,"700 18px "+B,"#9fd0b4");
+ fit(m(L.inst),96,326,58,"800","#ffd35a",W-192);
+ t("for "+L.n+" months at 3.50% per month, reducing balance",96,368,"400 19px "+B,"#cfe9da");
+ var tiles=[["Loan amount",m(L.P)],["Repayment period",L.n+" months"],["Total payable",m(L.tot)],["You receive",m(L.disb)],["Total interest",m(L.intr)],["Effective rate p.a.",(FEES.rate*1200).toFixed(2)+"%"]];
+ tiles.forEach(function(q,i){var tx=66+(i%3)*260,ty=424+Math.floor(i/3)*102;rr(x,tx,ty,246,88,16,"#0d4630");t(q[0],tx+18,ty+30,"500 16px "+B,"#9fd0b4");fit(q[1],tx+18,ty+64,22,"800","#eaf7ef",212)});
+ t("Full breakdown",66,664,"800 26px "+F,"#ffd35a");
+ var key={"Capitalized loan":1,"Total interest":1,"Total loan payable":1,"Monthly installment payable":1};
+ rows.forEach(function(r,i){var ry=684+i*40,kk=key[r[0]];if(kk)rr(x,60,ry,W-120,40,10,"#137047");else{x.fillStyle="rgba(255,255,255,.10)";x.fillRect(66,ry+39,W-132,1)}
+  t(r[0],84,ry+27,(kk?"700":"400")+" 19px "+B,kk?"#eaf7ef":"#9fd0b4");t(typeof r[1]==="number"?fmt2(r[1]):r[1],W-84,ry+27,"700 19px "+B,kk?"#ffd35a":"#eaf7ef","right")});
+ var y5=684+rows.length*40+34;
+ t("Estimate only. Final terms are confirmed after valuation and approval.",W/2,y5,"400 17px "+B,"#9fd0b4","center");
+ t(phoneText()+"  \u00b7  Dar es Salaam, Tanzania  \u00b7  Open 24 hours",W/2,y5+28,"700 17px "+B,"#eaf7ef","center");
+ footerBand(x,W,H,y5+52,t,F,B);
+ saveCanvas(c,"denis-mkopo-chap-quote-"+Date.now()+".png")}
 $("dlcard").onclick=function(){(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(card)};
 
 /* auto-generated vehicle pictures */
@@ -581,13 +581,34 @@ $("qx").onclick=closeQV;$("qv").onclick=function(e){if(e.target===this)closeQV()
 document.addEventListener("keydown",function(e){if($("qv").hidden)return;var ps=cars[qvI].photos||[];
  if(e.key==="Escape")closeQV();if(ps.length>1&&e.key==="ArrowRight"){qvP=(qvP+1)%ps.length;qvDraw()}if(ps.length>1&&e.key==="ArrowLeft"){qvP=(qvP+ps.length-1)%ps.length;qvDraw()}});
 /* calculator: live bar and month-by-month schedule */
-function afterCalc(){var L=last;if(!L||!L.cap)return;
- var r=FEES.rate,n=L.n,core=L.cap*r/(1-Math.pow(1+r,-n)),ex=L.mon+L.dd/n,bal=L.cap,h="<thead><tr><th>#</th><th>Installment</th><th>Interest</th><th>Principal</th><th>Balance</th></tr></thead><tbody>";
- for(var k=1;k<=n;k++){var it=bal*r,pr=core-it;bal=bal-pr;h+="<tr><td>"+k+"</td><td>"+fmt2(core+ex)+"</td><td>"+fmt2(it)+"</td><td>"+fmt2(pr)+"</td><td>"+fmt2(Math.abs(bal)<.005?0:bal)+"</td></tr>"}
- var s=$("sch");if(s)s.innerHTML=h+"</tbody>";
- var fees=Math.max(0,L.tot-L.P-L.intr),tt=L.tot||1,m=$("mix");
- if(m){m.children[0].style.width=L.P/tt*100+"%";m.children[1].style.width=fees/tt*100+"%";m.children[2].style.width=L.intr/tt*100+"%";$("mixl").textContent="Loan "+Math.round(L.P/tt*100)+"%  ·  Fees "+Math.round(fees/tt*100)+"%  ·  Interest "+Math.round(L.intr/tt*100)+"%"}}
+function schedRows(){var L=last;if(!L||!L.cap)return[];
+ var r=FEES.rate,n=L.n,core=L.cap*r/(1-Math.pow(1+r,-n)),ex=L.mon+L.dd/n,bal=L.cap,out=[];
+ for(var k=1;k<=n;k++){var it=bal*r,pr=core-it;bal=bal-pr;out.push([k,core+ex,it,pr,Math.abs(bal)<.005?0:bal])}return out}
+function afterCalc(){var R=schedRows(),s=$("sch");if(!s)return;
+ s.innerHTML="<thead><tr><th>#</th><th>Installment</th><th>Interest</th><th>Principal</th><th>Balance</th></tr></thead><tbody>"+R.map(function(q){return "<tr><td>"+q[0]+"</td><td>"+fmt2(q[1])+"</td><td>"+fmt2(q[2])+"</td><td>"+fmt2(q[3])+"</td><td>"+fmt2(q[4])+"</td></tr>"}).join("")+"</tbody>"}
 afterCalc();
+function schedCard(){
+ var R=schedRows();if(!R.length){toast("Enter a loan amount first");return}
+ var L=last,W=900,H=624+R.length*38,c=document.createElement("canvas");c.width=W;c.height=H;
+ var x=c.getContext("2d"),k=skin(x,W,H,"Repayment schedule","SCHEDULE"),t=k.t,F=k.F,B=k.B,m=function(v){return "TZS "+fmt2(v)};
+ x.save();rr(x,66,210,W-132,150,26,"#0f5238");x.clip();x.fillStyle="rgba(255,211,90,.10)";x.beginPath();x.arc(W-120,220,110,0,Math.PI*2);x.fill();x.restore();
+ t("MONTHLY INSTALLMENT",96,252,"700 18px "+B,"#9fd0b4");
+ x.font="800 50px "+F;var px=50;while(px>12){x.font="800 "+px+"px "+F;if(x.measureText(m(L.inst)).width<=W-192)break;px--}t(m(L.inst),96,312,"800 "+px+"px "+F,"#ffd35a");
+ t(L.n+" months  \u00b7  loan "+m(L.P),96,342,"400 19px "+B,"#cfe9da");
+ var cx=[90,330,505,680,836];
+ t("#",cx[0],404,"700 17px "+B,"#ffd35a");["Installment","Interest","Principal","Balance"].forEach(function(h,i){t(h,[330,505,680,836][i],404,"700 17px "+B,"#ffd35a","right")});
+ R.forEach(function(q,i){var ry=416+i*38;if(i%2===0)rr(x,60,ry,W-120,38,8,"#0d4630");
+  t(String(q[0]),cx[0],ry+26,"700 18px "+B,"#eaf7ef");[1,2,3,4].forEach(function(j){t(fmt2(q[j]),[0,330,505,680,836][j],ry+26,"400 18px "+B,j===4?"#ffd35a":"#eaf7ef","right")})});
+ var y5=416+R.length*38+34;
+ t("Estimate only. Final terms are confirmed after valuation and approval.",W/2,y5,"400 17px "+B,"#9fd0b4","center");
+ t(phoneText()+"  \u00b7  Dar es Salaam, Tanzania  \u00b7  Open 24 hours",W/2,y5+28,"700 17px "+B,"#eaf7ef","center");
+ footerBand(x,W,H,y5+52,t,F,B);
+ saveCanvas(c,"denis-mkopo-chap-schedule-"+L.n+"m-"+Date.now()+".png")}
+function schedCsv(){var R=schedRows();if(!R.length){toast("Enter a loan amount first");return}
+ var csv="\ufeffMonth,Installment,Interest,Principal,Balance\r\n"+R.map(function(q){return [q[0],q[1].toFixed(2),q[2].toFixed(2),q[3].toFixed(2),q[4].toFixed(2)].join(",")}).join("\r\n");
+ var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="denis-mkopo-chap-schedule-"+last.n+"m.csv";document.body.appendChild(a);a.click();a.remove();toast("Schedule downloaded")}
+$("dlsch").onclick=function(){(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(schedCard)};
+$("dlcsv").onclick=schedCsv;
 function setAmtLive(v){$("amt").value=fmt(v);$("rng").value=v;calc()}
 /* loan finder */
 var FD={cash:{i:0,max:7e7,en:"Cash against your car card, up to TZS 70,000,000. Funds go to your phone after inspection and signing.",sw:"Fedha taslimu kwa kadi ya gari, hadi TZS 70,000,000. Pesa inatumwa kwenye simu baada ya ukaguzi na kusaini."},
