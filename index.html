@@ -318,38 +318,45 @@ calc();
 function rr(x,a,b,w,h,r,fill){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();if(fill){x.fillStyle=fill;x.fill()}}
 function card(){
  if(!last||!last.rows){toast("Enter a loan amount first");return}
- var L=last,W=900,F='"Bricolage Grotesque","Segoe UI",Arial,sans-serif',B='"Source Sans 3","Segoe UI",Arial,sans-serif',money=function(v){return "TZS "+fmt2(v)};
- var sum=[["Loan type",L.top?"Top-up":"New loan"],["Loan amount",money(L.P)]];
- if(L.top)sum.push(["Balance to clear",money(L.tb)]);
- sum.push(["Repayment period",L.n+" months"],["Interest","3.5% per month, reducing balance"],["Total payable",money(L.tot)]);
- var rows=L.rows;
- var H=40+200+30+170+36+sum.length*50+20+46+rows.length*44+24+74+70+40;
+ var L=last,W=900,rows=L.rows,F='"Bricolage Grotesque","Segoe UI",Arial,sans-serif',B='"Source Sans 3","Segoe UI",Arial,sans-serif',m=function(v){return "TZS "+fmt2(v)};
+ var H=36+190+30+270+24+198+28+40+rows.length*42+20+60+90+36;
  var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
  var t=function(s,a,b,font,col,al){x.font=font;x.fillStyle=col;x.textAlign=al||"left";x.fillText(s,a,b)};
- x.fillStyle="#e1eee6";x.fillRect(0,0,W,H);
- x.save();rr(x,40,40,W-80,H-80,28,"#ffffff");x.clip();
- var g=x.createLinearGradient(40,40,W-40,240);g.addColorStop(0,"#07130d");g.addColorStop(1,"#0b7a4b");x.fillStyle=g;x.fillRect(40,40,W-80,200);
- x.fillStyle="rgba(255,198,26,.22)";x.beginPath();x.moveTo(W-150,60);x.lineTo(W-40,240);x.lineTo(W-260,240);x.closePath();x.fill();
- t("Denis Mkopo Chap",80,115,"800 38px "+F,"#ffffff");
- t("Loan repayment estimate",80,158,"600 24px "+B,"#ffc61a");
- t(new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),80,206,"400 20px "+B,"#d9ffe9");
- var y=40+200+30;
- rr(x,80,y,W-160,170,18,"#0b7a4b");
- t("Estimated monthly installment",W/2,y+52,"600 24px "+B,"#d9ffe9","center");
- t(money(L.inst),W/2,y+122,"800 52px "+F,"#ffffff","center");
- y+=170+36;
- sum.forEach(function(r,i){var by=y+i*50;t(r[0],90,by+30,"400 24px "+B,"#55665c");t(r[1],W-90,by+30,"700 24px "+F,"#0a1510","right");x.fillStyle="#dcebe2";x.fillRect(90,by+44,W-180,2)});
- y+=sum.length*50+20;
- t("Breakdown",90,y+30,"800 26px "+F,"#0b7a4b");y+=46;
- rows.forEach(function(r,i){var by=y+i*44;t(r[0],90,by+26,"400 21px "+B,"#55665c");t(typeof r[1]==="number"?fmt2(r[1]):r[1],W-90,by+26,"600 21px "+F,"#0a1510","right")});
- y+=rows.length*44+24;
- t("This is an estimate only. Final terms are confirmed after valuation and approval.",W/2,y+28,"400 18px "+B,"#55665c","center");
- t(phoneText()+"  \u00b7  Dar es Salaam, Tanzania  \u00b7  Open 24 hours",W/2,y+56,"600 18px "+B,"#0a1510","center");
- x.fillStyle="#07130d";x.fillRect(40,H-110,W-80,70);
- t("Powered by Denis Jackson",W/2,H-66,"700 24px "+F,"#ffffff","center");
+ var fit=function(s,a,b,px,wt,col,maxW,al){while(px>12){x.font=wt+" "+px+"px "+F;if(x.measureText(s).width<=maxW)break;px--}t(s,a,b,wt+" "+px+"px "+F,col,al)};
+ var bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#07130d");bg.addColorStop(1,"#0b7a4b");x.fillStyle=bg;x.fillRect(0,0,W,H);
+ x.save();rr(x,36,36,W-72,H-72,26,"#ffffff");x.clip();
+ x.fillStyle="#07130d";x.fillRect(36,36,W-72,190);
+ x.fillStyle="rgba(255,198,26,.16)";x.beginPath();x.moveTo(W-120,36);x.lineTo(W-36,36);x.lineTo(W-36,226);x.lineTo(W-300,226);x.closePath();x.fill();
+ var d=new Date(),ref="DMC-"+d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2)+"-"+Math.floor(1000+Math.random()*9000);
+ rr(x,72,66,170,40,20,"#ffc61a");t("LOAN QUOTE",157,93,"800 18px "+F,"#07130d","center");
+ t("Ref "+ref,W-72,93,"700 18px "+B,"#ffc61a","right");
+ t("Denis Mkopo Chap",72,160,"800 44px "+F,"#ffffff");
+ t(d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),72,198,"400 20px "+B,"#9fd9bb");
+ x.setLineDash([8,8]);x.strokeStyle="#c9d9cf";x.lineWidth=2;x.beginPath();x.moveTo(72,241);x.lineTo(W-72,241);x.stroke();x.setLineDash([]);
+ var y=256;
+ rr(x,70,y+12,450,246,20,"#ffc61a");
+ t("MONTHLY INSTALLMENT",100,y+58,"800 20px "+F,"#07130d");
+ fit(m(L.inst),100,y+128,46,"800","#07130d",390);
+ t("for "+L.n+" months at 3.50% per month",100,y+170,"600 21px "+B,"#07130d");
+ t("reducing balance, all fees included",100,y+198,"400 19px "+B,"#4a3c00");
+ var fees=Math.max(0,L.tot-L.P-L.intr),parts=[[L.P,"#0b7a4b","Loan"],[fees,"#ffc61a","Fees"],[L.intr,"#07130d","Interest"]],a0=-Math.PI/2,cx=700,cy=y+104;
+ x.lineWidth=28;parts.forEach(function(q){var a1=a0+q[0]/L.tot*Math.PI*2;x.strokeStyle=q[1];x.beginPath();x.arc(cx,cy,64,a0,a1);x.stroke();a0=a1});
+ t("TOTAL",cx,cy-4,"700 16px "+B,"#55665c","center");t(L.n+" mo",cx,cy+18,"800 20px "+F,"#0a1510","center");
+ parts.forEach(function(q,i){var ly=y+204+i*26;rr(x,585,ly-14,16,16,4,q[1]);t(q[2]+" "+Math.round(q[0]/L.tot*100)+"%",610,ly,"600 19px "+B,"#0a1510")});
+ var y2=y+270+24,tiles=[["Loan amount",m(L.P)],["You receive",m(L.disb)],["Repayment period",L.n+" months"],["Total payable",m(L.tot)],["Total interest",m(L.intr)],["Effective rate p.a.",(FEES.rate*1200).toFixed(2)+"%"]];
+ tiles.forEach(function(q,i){var tx=70+(i%3)*258,ty=y2+Math.floor(i/3)*106;rr(x,tx,ty,244,92,14,"#eaf3ee");t(q[0],tx+16,ty+30,"600 17px "+B,"#55665c");fit(q[1],tx+16,ty+66,22,"800","#0a1510",212)});
+ var y3=y2+198+28;
+ t("Full breakdown",70,y3+10,"800 26px "+F,"#0b7a4b");
+ var y4=y3+40;
+ rows.forEach(function(r,i){var ry=y4+i*42;if(i%2===0)rr(x,70,ry,W-140,42,8,"#f1f6f3");t(r[0],88,ry+28,"400 20px "+B,"#55665c");t(typeof r[1]==="number"?fmt2(r[1]):r[1],W-88,ry+28,"700 20px "+F,"#0a1510","right")});
+ var y5=y4+rows.length*42+20;
+ t("Estimate only. Final terms are confirmed after valuation and approval.",W/2,y5+24,"400 18px "+B,"#55665c","center");
+ t(phoneText()+"  \u00b7  Dar es Salaam, Tanzania  \u00b7  Open 24 hours",W/2,y5+50,"700 18px "+B,"#0a1510","center");
+ x.fillStyle="#07130d";x.fillRect(36,H-126,W-72,90);
+ t("Powered by Denis Jackson",W/2,H-72,"800 26px "+F,"#ffc61a","center");
  x.restore();
  c.toBlob(function(b){if(!b){toast("Could not create the card");return}
-  var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="payment-card-"+Date.now()+".png";document.body.appendChild(a);a.click();a.remove();toast("Payment card downloaded")},"image/png")}
+  var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="denis-mkopo-chap-quote-"+Date.now()+".png";document.body.appendChild(a);a.click();a.remove();toast("Payment card downloaded")},"image/png")}
 $("dlcard").onclick=function(){(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(card)};
 
 /* auto-generated vehicle pictures */
