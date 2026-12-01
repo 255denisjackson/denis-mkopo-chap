@@ -182,21 +182,51 @@ footer{background:var(--ink)}
 #loans .card.loan p{grid-column:2;grid-row:2;margin:4px 0 0}
 #loans .card.loan .tag{grid-column:3;grid-row:1/span 2;white-space:nowrap}
 }
+
+/* ===== live interactions ===== */
+#sp{position:fixed;top:0;left:0;height:3px;background:#e6b422;width:0;z-index:30;pointer-events:none}
+#bt{position:fixed;left:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;border:0;background:var(--amber);color:#fff;font-size:1.3rem;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s;z-index:14}
+#bt.show{opacity:1;pointer-events:auto}
+.live{display:inline-flex;align-items:center;gap:8px;margin:0 0 16px 10px;font-size:.85rem;color:var(--mut);font-weight:600}
+.live i{width:9px;height:9px;border-radius:50%;background:#1fbf75;animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(31,191,117,.6)}70%{box-shadow:0 0 0 10px rgba(31,191,117,0)}100%{box-shadow:0 0 0 0 rgba(31,191,117,0)}}
+.finder{margin:22px 0 4px}.finder .fl{font-weight:700;display:block;margin-bottom:8px}
+.fchips{display:flex;gap:8px;flex-wrap:wrap}
+.fchips button{border:2px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:9px 16px;font:700 .92rem "DM Sans",sans-serif;cursor:pointer;transition:all .15s}
+.fchips button:hover{border-color:var(--amber)}.fchips button.on{background:var(--amber);border-color:var(--amber);color:#fff}
+.fpanel{margin-top:12px;background:var(--mist);border-radius:16px;padding:14px 18px;animation:fade .3s}.fpanel p{margin:0 0 10px}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.mix{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--line);margin:12px 0 4px}
+.mix i{display:block;width:0;transition:width .5s}.mix .a{background:var(--amber)}.mix .b{background:#e6b422}.mix .c{background:#8fc4a8}
+.sch{max-height:260px;overflow:auto;margin-top:10px}#sch{width:100%;border-collapse:collapse;font-size:.8rem}
+#sch th,#sch td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line)}#sch th{position:sticky;top:0;background:var(--card);color:var(--mut)}#sch td:first-child,#sch th:first-child{text-align:left}
+.fav{position:absolute;left:10px;top:10px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#9aa8a0;font-size:1.2rem;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}.fav.on{color:#e0405a}
+#savedf.on{background:var(--amber);color:#fff}
+.qv{position:fixed;inset:0;background:rgba(5,20,13,.78);display:grid;place-items:center;z-index:40;padding:16px}
+.qvb{background:var(--card);border-radius:22px;max-width:880px;width:100%;max-height:92vh;overflow:auto;display:grid;grid-template-columns:1.3fr 1fr;position:relative}
+.qvp{position:relative;background:linear-gradient(#e9f1ec,#cbd9d0);min-height:260px}.qvp img,.qvp svg{width:100%;height:100%;object-fit:cover;display:block}
+.qvi{padding:28px}.qx{position:absolute;right:12px;top:6px;border:0;background:transparent;font-size:2rem;cursor:pointer;color:var(--text);z-index:2}
+.qa{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#12261c;font-size:1.6rem;cursor:pointer}.qa.l{left:10px}.qa.r{right:10px}
+.pbar{height:8px;border-radius:99px;background:var(--line);margin:14px 0 6px;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--amber);transition:width .4s}
+ul.tick.chk li{cursor:pointer}ul.tick.chk li::before{content:"\25CB";font-weight:400}ul.tick.chk li.got::before{content:"\2713";font-weight:800}ul.tick.chk li.got{color:var(--mut);text-decoration:line-through}
+@media(max-width:700px){.qvb{grid-template-columns:1fr}}
+@media(max-width:820px){#bt{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
 </style>
 </head>
 <body>
 <header><div class="wrap"><nav>
 <a class="logo" href="#top">Denis <b>Mkopo Chap</b></a>
 <div class="links"><a href="#loans" data-sw="Mikopo">Loans</a><a href="#steps" data-sw="Hatua">How it works</a><a href="#vehicles" data-sw="Magari">Vehicles</a><a href="#faq" data-sw="Maswali">FAQ</a><a href="#contact" data-sw="Wasiliana">Contact</a></div>
-<button class="lang" id="lang" type="button" aria-label="Change language">SW</button><a class="btn sm" href="#apply" data-sw="Omba sasa">Apply now</a>
+<button class="lang" id="thb" type="button" aria-label="Switch theme">&#9680;</button><button class="lang" id="lang" type="button" aria-label="Change language">SW</button><a class="btn sm" href="#apply" data-sw="Omba sasa">Apply now</a>
 </nav></div></header>
 
 <main id="top">
 <div class="hero"><div class="wrap grid">
 <div>
-<span class="badge" data-sw="Mkopo Chap · Wazi saa 24">Mkopo Chap · Open 24 hours</span>
+<span class="badge" data-sw="Mkopo Chap · Wazi saa 24">Mkopo Chap · Open 24 hours</span><span class="live"><i></i><b id="clk"></b></span>
 <h1 data-sw="Mkopo chap kwa gari lako, hadi <em>TZS milioni 70.</em>">Quick cash on your car, up to <em>TZS 70 million.</em></h1>
 <p data-sw="Kopa kwa kadi ya gari lako, nunua gari kwa mkopo, au lipia ushuru bandarini. Mchakato rahisi, pesa ndani ya saa 24 hadi 48 za kazi.">Borrow against your car, buy a car with part-financing, or pay port duty. A simple process with funds in 24 to 48 working hours.</p>
+<div class="finder" id="finder"><span class="fl" data-sw="Nahitaji:">I need:</span><div class="fchips" role="group" aria-label="Loan finder"><button type="button" class="on" data-k="cash" data-sw="Fedha cash">Cash</button><button type="button" data-k="car" data-sw="Kununua gari">Buy a car</button><button type="button" data-k="gas" data-sw="Gesi ya gari">CNG gas</button><button type="button" data-k="port" data-sw="Ushuru bandarini">Port duty</button></div><div class="fpanel" id="fpanel" aria-live="polite"></div></div>
 <div class="cta"><a class="btn" href="#apply" data-sw="Omba mkopo">Apply for a loan</a><a class="btn ghost" href="#vehicles" data-sw="Tazama magari">Browse vehicles</a></div>
 <div class="facts"><div><b>3.5%</b>per month, reducing balance</div><div><b>2 years</b>maximum repayment</div><div><b>24 hrs</b>open every day</div></div>
 </div>
@@ -213,7 +243,9 @@ footer{background:var(--ink)}
 <input type="hidden" id="lt" value="new"><input type="hidden" id="mon" value="24">
 <details class="bkd" id="opt"><summary>Deductions (valuation fee, other charges)</summary><label for="vf">Valuation fee (TZS)</label><input id="vf" type="number" min="0" step="1000" value="0" inputmode="numeric"><label for="oc">Other charges, installation transport (TZS)</label><input id="oc" type="number" min="0" step="1000" value="0" inputmode="numeric"></details>
 <div class="out"><span class="small">Your estimated monthly installment</span><strong id="pay">—</strong><span class="small" id="tot"></span></div>
+<div class="mix" id="mix" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i></div><span class="small" id="mixl"></span>
 <details class="bkd"><summary>See the full breakdown</summary><dl id="bk"></dl></details>
+<details class="bkd"><summary>Month-by-month schedule</summary><div class="sch"><table id="sch"></table></div></details>
 <a class="btn full" id="useit" href="#apply" data-sw="Omba mkopo huu">Apply for this loan</a>
 <button class="btn ghost full" id="dlcard" type="button" data-sw="Pakua kadi ya malipo">Download payment card</button>
 <p class="small">Estimate only. Interest is 3.5% per month on the reducing balance. The installment includes fees, insurance, tracking monitoring and maintenance. If you finish early, interest stops immediately.</p>
@@ -267,7 +299,7 @@ footer{background:var(--ink)}
 <section id="vehicles"><div class="wrap">
 <h2 data-sw="Magari yanayouzwa">Vehicles for sale</h2>
 <p class="lead">Quality vehicles you can buy with cash or with our car purchase loan. Ask us about any car you see.</p>
-<div class="tools"><input id="q" type="search" placeholder="Search by name or detail" aria-label="Search vehicles"><select id="ft" aria-label="Filter by body type"><option value="">All types</option><option>Sedan</option><option>SUV</option><option>Van</option><option>Hatchback</option></select><select id="so" aria-label="Sort vehicles"><option value="">Newest first</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option></select><span class="small" id="cnt"></span></div>
+<div class="tools"><input id="q" type="search" placeholder="Search by name or detail" aria-label="Search vehicles"><select id="ft" aria-label="Filter by body type"><option value="">All types</option><option>Sedan</option><option>SUV</option><option>Van</option><option>Hatchback</option></select><select id="so" aria-label="Sort vehicles"><option value="">Newest first</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option></select><button class="btn sm ghost" id="savedf" type="button">&#9829; Saved (<span id="fc">0</span>)</button><span class="small" id="cnt"></span></div>
 <div class="cards" id="grid"></div>
 
 <div class="owner" id="owner">
@@ -322,6 +354,8 @@ footer{background:var(--ink)}
 <footer><div class="wrap"><div><strong>Denis Mkopo Chap</strong><br>Dar es Salaam, Tanzania · Open 24 hours</div><div>Loans are subject to valuation and approval. Terms may change.<br>Powered by <strong>Denis Jackson</strong><br><a href="#top" id="own" style="opacity:.6">Owner login</a> · <a href="#top" id="th" style="opacity:.6">Switch theme</a></div></div></footer>
 <div class="mbar"><a href="#apply">Apply</a><a class="w" id="wa2" href="#" target="_blank" rel="noopener">WhatsApp</a><a id="tel2" href="#">Call</a></div>
 <a class="wafab" id="wa3" href="#" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">WhatsApp</a>
+<div class="qv" id="qv" hidden role="dialog" aria-modal="true" aria-label="Vehicle details"><div class="qvb"><button class="qx" id="qx" type="button" aria-label="Close">&times;</button><div class="qvp" id="qvp"></div><div class="qvi"><h3 id="qvn"></h3><div class="price" id="qvpr"></div><p id="qvd"></p><a class="btn" id="qvwa" target="_blank" rel="noopener">Ask on WhatsApp</a></div></div></div>
+<div id="sp"></div><button id="bt" type="button" aria-label="Back to top">&#8593;</button>
 <div id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -357,7 +391,7 @@ function calc(){
  R.push(["Disbursed loan",disb],["Loan term",n+" months"],["Interest rate",(F.rate*100).toFixed(2)+"%"],["Appraisal fees (on take home)",appr],["Application fee",app]);
  if(jr)R.push(["Joint registration",jr]);if(ti)R.push(["Tracking installation",ti]);if(di)R.push(["Tracking de-installation",di]);if(td)R.push(["Title discharge fee",td]);
  R.push(["Monthly tracking monitoring cost",F.monitor],["Monthly insurance cost",ins],["Monthly maintenance fee",F.maint],["Capitalized costs",capc],["Capitalized loan",cap],["Total interest",intr],["Total loan payable",tot],["Monthly installment payable",inst],["Effective interest rate (p.m)",(F.rate*100).toFixed(2)+"%"],["Effective interest rate (p.a)",(F.rate*1200).toFixed(2)+"%"]);
- last={P:P,n:n,top:top,tb:tb,disb:disb,inst:inst,tot:tot,intr:intr,rows:R};
+ last={P:P,n:n,top:top,tb:tb,disb:disb,inst:inst,tot:tot,intr:intr,rows:R,cap:cap,mon:mon,dd:di+td};if(window.afterCalc)afterCalc();
  anim(inst);$("tot").textContent="Total payable over "+n+" months: TZS "+fmt2(tot);
  bk.innerHTML=R.map(function(x){return "<dt>"+x[0]+"</dt><dd>"+(typeof x[1]==="number"?fmt2(x[1]):x[1])+"</dd>"}).join("")}
 $("amt").oninput=function(){var v=Math.min(digits(this.value),7e7);this.value=v?fmt(v):"";$("rng").value=v;calc()};
@@ -454,17 +488,17 @@ function sortIdx(){var a=cars.map(function(v,i){return i}),m=$("so").value;if(m)
 function render(){
  var q=$("q").value.toLowerCase(),f=$("ft").value,h="",k=0;
  sortIdx().forEach(function(i){var v=cars[i];
-  if(f&&v.body_type!==f)return;if(q&&(v.name+" "+(v.details||"")).toLowerCase().indexOf(q)<0)return;k++;
+  if(onlySaved&&!isFav(v))return;if(f&&v.body_type!==f)return;if(q&&(v.name+" "+(v.details||"")).toLowerCase().indexOf(q)<0)return;k++;
   var ps=v.photos||[],j=v._i||0,pic=ps.length?'<img src="'+esc(ps[j])+'" alt="'+esc(v.name)+'" loading="lazy">'+(ps.length>1?'<span class="cnt">'+(j+1)+'/'+ps.length+'</span>':''):carSVG(v.body_type,v.color);
-  h+='<article class="card veh"><div class="pic" data-i="'+i+'">'+pic+'</div><div class="b"><h3>'+esc(v.name)+'</h3><div class="price">'+(v.price?"TZS "+fmt(v.price):"Call for price")+'</div><p>'+esc(v.details||"")+'</p><div style="margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;padding-top:8px"><a class="btn sm" href="https://wa.me/'+PHONE+'?text='+encodeURIComponent("Hello, I am interested in the "+v.name)+'" target="_blank" rel="noopener">Ask about this car</a>'+(v.id?'<button class="btn sm ghost adm" data-e="'+i+'" type="button">Edit</button><button class="btn sm ghost adm" data-d="'+i+'" type="button">Remove</button>':'')+'</div></div></article>'});
+  h+='<article class="card veh"><div class="pic" data-i="'+i+'">'+pic+favBtn(i,v)+'</div><div class="b"><h3>'+esc(v.name)+'</h3><div class="price">'+(v.price?"TZS "+fmt(v.price):"Call for price")+'</div><p>'+esc(v.details||"")+'</p><div style="margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;padding-top:8px"><a class="btn sm" href="https://wa.me/'+PHONE+'?text='+encodeURIComponent("Hello, I am interested in the "+v.name)+'" target="_blank" rel="noopener">Ask about this car</a>'+(v.id?'<button class="btn sm ghost adm" data-e="'+i+'" type="button">Edit</button><button class="btn sm ghost adm" data-d="'+i+'" type="button">Remove</button>':'')+'</div></div></article>'});
  $("grid").innerHTML=h||'<p class="lead">No vehicles match.</p>';$("cnt").textContent=k+" vehicle"+(k==1?"":"s")}
 function resetForm(){editId=null;photosKeep=[];["n","p","d"].forEach(function(i){$(i).value=""});$("ph").value="";$("prev").innerHTML="";$("atitle").textContent="Add a vehicle";$("cancel").hidden=true}
 $("q").oninput=$("ft").onchange=$("so").onchange=render;
 $("grid").onclick=function(e){
- var pc=e.target.closest(".pic"),eb=e.target.closest("[data-e]"),db=e.target.closest("[data-d]");
+ var fb=e.target.closest("[data-f]");if(fb){toggleFav(+fb.dataset.f);return}var pc=e.target.closest(".pic"),eb=e.target.closest("[data-e]"),db=e.target.closest("[data-d]");
  if(eb){var v=cars[+eb.dataset.e];editId=v.id;photosKeep=(v.photos||[]).slice();$("n").value=v.name;$("p").value=v.price||"";$("t").value=v.body_type;$("c").value=v.color||"#c0c6cc";$("d").value=v.details||"";$("atitle").textContent="Edit vehicle";$("cancel").hidden=false;$("prev").textContent=photosKeep.length+" photo(s) kept. Choose files to add more.";document.body.classList.add("admin");$("owner").scrollIntoView();return}
  if(db){var d=cars[+db.dataset.d];if(confirm("Remove "+d.name+"?"))sb.from("vehicles").delete().eq("id",d.id).then(function(){load();toast("Vehicle removed")});return}
- if(pc){var c=cars[+pc.dataset.i];if(c.photos&&c.photos.length>1){c._i=((c._i||0)+1)%c.photos.length;render()}}};
+ if(pc)openQV(+pc.dataset.i);};
 $("ph").onchange=function(){var h="";[].slice.call(this.files,0,8).forEach(function(f){h+='<img src="'+URL.createObjectURL(f)+'" alt="">'});$("prev").innerHTML=h};
 $("cancel").onclick=resetForm;
 function authUI(on){document.body.classList.toggle("authed",on);$("loginbox").hidden=on;$("adminbox").hidden=!on}
@@ -525,6 +559,63 @@ if("IntersectionObserver" in window){
  Object.keys(links).forEach(function(k){var x=$(k);if(x)sec.observe(x)});
  var rv=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");rv.unobserve(e.target)}})},{threshold:.12});
  document.querySelectorAll("section h2,.cards .card:not(.veh),.flow li,.trust span").forEach(function(e){e.classList.add("rv");rv.observe(e)})}
+
+/* ===== LIVE: interactive features ===== */
+var FAV=[],onlySaved=false;try{FAV=JSON.parse(localStorage.getItem("dmc_fav")||"[]")}catch(e){}
+function favKey(v){return v.id||v.name}
+function isFav(v){return (FAV||[]).indexOf(favKey(v))>-1}
+function favBtn(i,v){var f=isFav(v);return '<button class="fav'+(f?' on':'')+'" data-f="'+i+'" type="button" aria-label="Save vehicle" aria-pressed="'+f+'">&#9829;</button>'}
+function toggleFav(i){var k=favKey(cars[i]),j=FAV.indexOf(k);if(j>-1)FAV.splice(j,1);else FAV.push(k);try{localStorage.setItem("dmc_fav",JSON.stringify(FAV))}catch(e){}$("fc").textContent=FAV.length;render();toast(j>-1?"Removed from saved":"Saved. Use the Saved button to see your list")}
+$("savedf").onclick=function(){onlySaved=!onlySaved;this.classList.toggle("on",onlySaved);render()};
+$("fc").textContent=FAV.length;render();
+/* quick view */
+var qvI=0,qvP=0,qvLast=null;
+function qvDraw(){var v=cars[qvI],ps=v.photos||[];
+ $("qvp").innerHTML=(ps.length?'<img src="'+esc(ps[qvP])+'" alt="'+esc(v.name)+'">':carSVG(v.body_type,v.color))+(ps.length>1?'<button class="qa l" id="qpv" type="button" aria-label="Previous photo">&#8249;</button><button class="qa r" id="qnx" type="button" aria-label="Next photo">&#8250;</button><span class="cnt">'+(qvP+1)+'/'+ps.length+'</span>':'');
+ $("qvn").textContent=v.name;$("qvpr").textContent=v.price?"TZS "+fmt(v.price):"Call for price";$("qvd").textContent=v.details||"";
+ $("qvwa").href="https://wa.me/"+PHONE+"?text="+encodeURIComponent("Hello, I am interested in the "+v.name);
+ if(ps.length>1){$("qpv").onclick=function(){qvP=(qvP+ps.length-1)%ps.length;qvDraw()};$("qnx").onclick=function(){qvP=(qvP+1)%ps.length;qvDraw()}}}
+function openQV(i){qvI=i;qvP=0;qvLast=document.activeElement;qvDraw();$("qv").hidden=false;document.body.style.overflow="hidden";$("qx").focus()}
+function closeQV(){$("qv").hidden=true;document.body.style.overflow="";if(qvLast&&qvLast.focus)qvLast.focus()}
+$("qx").onclick=closeQV;$("qv").onclick=function(e){if(e.target===this)closeQV()};
+document.addEventListener("keydown",function(e){if($("qv").hidden)return;var ps=cars[qvI].photos||[];
+ if(e.key==="Escape")closeQV();if(ps.length>1&&e.key==="ArrowRight"){qvP=(qvP+1)%ps.length;qvDraw()}if(ps.length>1&&e.key==="ArrowLeft"){qvP=(qvP+ps.length-1)%ps.length;qvDraw()}});
+/* calculator: live bar and month-by-month schedule */
+function afterCalc(){var L=last;if(!L||!L.cap)return;
+ var r=FEES.rate,n=L.n,core=L.cap*r/(1-Math.pow(1+r,-n)),ex=L.mon+L.dd/n,bal=L.cap,h="<thead><tr><th>#</th><th>Installment</th><th>Interest</th><th>Principal</th><th>Balance</th></tr></thead><tbody>";
+ for(var k=1;k<=n;k++){var it=bal*r,pr=core-it;bal=bal-pr;h+="<tr><td>"+k+"</td><td>"+fmt2(core+ex)+"</td><td>"+fmt2(it)+"</td><td>"+fmt2(pr)+"</td><td>"+fmt2(Math.abs(bal)<.005?0:bal)+"</td></tr>"}
+ var s=$("sch");if(s)s.innerHTML=h+"</tbody>";
+ var fees=Math.max(0,L.tot-L.P-L.intr),tt=L.tot||1,m=$("mix");
+ if(m){m.children[0].style.width=L.P/tt*100+"%";m.children[1].style.width=fees/tt*100+"%";m.children[2].style.width=L.intr/tt*100+"%";$("mixl").textContent="Loan "+Math.round(L.P/tt*100)+"%  ·  Fees "+Math.round(fees/tt*100)+"%  ·  Interest "+Math.round(L.intr/tt*100)+"%"}}
+afterCalc();
+function setAmtLive(v){$("amt").value=fmt(v);$("rng").value=v;calc()}
+/* loan finder */
+var FD={cash:{i:0,max:7e7,en:"Cash against your car card, up to TZS 70,000,000. Funds go to your phone after inspection and signing.",sw:"Fedha taslimu kwa kadi ya gari, hadi TZS 70,000,000. Pesa inatumwa kwenye simu baada ya ukaguzi na kusaini."},
+ car:{i:1,max:7e7,en:"Buy from a yard (you pay 55%, we pay 45%) or import (you pay 45%, we pay 55%). Up to TZS 70,000,000.",sw:"Nunua yadi (wewe 55%, sisi 45%) au kuagiza nje (wewe 45%, sisi 55%). Hadi TZS 70,000,000."},
+ gas:{i:2,max:2e6,en:"Install CNG gas in your car and cut fuel costs. Up to TZS 2,000,000.",sw:"Funga gesi kwenye gari upunguze gharama za mafuta. Hadi TZS 2,000,000."},
+ port:{i:3,max:7e7,en:"Pay vehicle duty at the port and clear your imported car. Up to TZS 70,000,000.",sw:"Lipia ushuru wa gari bandarini utoe gari lako. Hadi TZS 70,000,000."}};
+var fk="cash";
+function fdraw(){var d=FD[fk],sw=lang==="sw";$("fpanel").innerHTML="<p>"+(sw?d.sw:d.en)+'</p><a class="btn sm" href="#apply" id="fgo">'+(sw?"Omba mkopo huu":"Apply for this loan")+"</a>";
+ $("fgo").onclick=function(){var a=Math.min(digits($("amt").value)||d.max,d.max);if(d.max<7e7)setAmtLive(a);$("f4").selectedIndex=d.i;$("f8").value=a}}
+document.querySelectorAll("#finder .fchips button").forEach(function(b){b.onclick=function(){document.querySelectorAll("#finder .fchips button").forEach(function(x){x.classList.remove("on")});b.classList.add("on");fk=b.getAttribute("data-k");fdraw()}});
+var _sl=setLang;setLang=function(l){_sl(l);fdraw()};fdraw();
+/* documents checklist */
+(function(){var ul=document.querySelector("#apply-steps ul.tick");if(!ul)return;ul.classList.add("chk");
+ var lis=[].slice.call(ul.children),sk="dmc_docs",st=[];try{st=JSON.parse(localStorage.getItem(sk)||"[]")}catch(e){}
+ var bar=document.createElement("div");bar.className="pbar";bar.innerHTML="<i></i>";var cnt=document.createElement("p");cnt.className="small";ul.after(bar,cnt);
+ function upd(){var n=lis.filter(function(l){return l.classList.contains("got")}).length;bar.firstChild.style.width=n/lis.length*100+"%";cnt.textContent=n+" of "+lis.length+" ready"+(n===lis.length?". You are ready to apply!":". Tap each item you already have.");try{localStorage.setItem(sk,JSON.stringify(lis.map(function(l){return l.classList.contains("got")?1:0})))}catch(e){}}
+ lis.forEach(function(l,i){l.tabIndex=0;l.setAttribute("role","checkbox");if(st[i])l.classList.add("got");l.setAttribute("aria-checked",!!st[i]);
+  function tg(){l.classList.toggle("got");l.setAttribute("aria-checked",l.classList.contains("got"));upd();if(lis.every(function(x){return x.classList.contains("got")}))toast("All documents ready. You can apply now!")}
+  l.onclick=tg;l.onkeydown=function(e){if(e.key===" "||e.key==="Enter"){e.preventDefault();tg()}}});upd()})();
+/* progress bar, back to top, live clock, theme button */
+function onScroll(){var h=document.documentElement,mx=h.scrollHeight-h.clientHeight;$("sp").style.width=(mx>0?h.scrollTop/mx*100:0)+"%";$("bt").classList.toggle("show",h.scrollTop>700)}
+addEventListener("scroll",onScroll,{passive:true});onScroll();
+$("bt").onclick=function(){scrollTo({top:0,behavior:"smooth"})};
+function tickClock(){var t="";try{t=new Date().toLocaleTimeString("en-GB",{timeZone:"Africa/Dar_es_Salaam",hour:"2-digit",minute:"2-digit"})}catch(e){}$("clk").textContent=(t?"Dar es Salaam "+t+" · ":"")+"Open now"}tickClock();setInterval(tickClock,30000);
+$("thb").onclick=function(){$("th").click()};
+/* hero numbers count up */
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches)document.querySelectorAll(".facts b").forEach(function(b){var m=b.textContent.match(/^([\d.]+)(.*)$/);if(!m)return;var to=parseFloat(m[1]),dec=(m[1].split(".")[1]||"").length,suf=m[2],t0=null;
+ (function step(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/1200);b.textContent=(to*(1-Math.pow(1-k,3))).toFixed(dec)+suf;if(k<1)requestAnimationFrame(step)})(performance.now())});
 </script>
 </body>
 </html>
