@@ -22,3 +22,7 @@ Single static page (`index.html`), no build step. English and Swahili.
 GitHub Pages: Settings > Pages > Source: GitHub Actions (workflow included).
 
 Powered by Denis Jackson.
+
+## Database
+Uses the same Supabase project as John Loan Consultant (tables `vehicles`, `leads`, `owners`). Applications are tagged with `source = denis-mkopo-chap`.
+Admin: open the site, click "Owner login", then "First time? Create admin", and enter email, password and the one-time setup code.
