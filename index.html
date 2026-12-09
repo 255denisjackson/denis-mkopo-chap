@@ -264,6 +264,7 @@ footer .wrap.fbot{display:block;border-top:1px solid rgba(255,255,255,.15);margi
 .cbox,.aside{padding:24px}
 }
 @media(max-width:600px){header .btn{white-space:nowrap;padding:10px 14px;font-size:.88rem}nav{gap:8px}.logo{font-size:1rem}}
+.dlhint{margin:6px 0 0;text-align:center}
 </style>
 </head>
 <body>
@@ -299,7 +300,9 @@ footer .wrap.fbot{display:block;border-top:1px solid rgba(255,255,255,.15);margi
 <details class="bkd"><summary>See the full breakdown</summary><dl id="bk"></dl></details>
 <details class="bkd"><summary>Month-by-month schedule</summary><div class="dlrow"><button class="btn sm" id="dlsch" type="button">Download image</button><button class="btn sm ghost" id="dlcsv" type="button">Download Excel (CSV)</button></div><div class="sch"><table id="sch"></table></div></details>
 <a class="btn full" id="useit" href="#apply" data-sw="Omba mkopo huu">Apply for this loan</a>
-<button class="btn ghost full" id="dlcard" type="button" data-sw="Pakua kadi ya malipo">Download payment card</button>
+<button class="btn ghost full" id="dlcard" type="button" data-sw="Pakua kadi kamili">Download full card</button>
+<button class="btn ghost full" id="dlshort" type="button" data-sw="Pakua kadi fupi">Download short card</button>
+<p class="small dlhint" data-sw="Kadi fupi haina jumla ya malipo wala uchambuzi wa gharama.">The short card leaves out total payable and the breakdown.</p>
 <p class="small">Estimate only. Interest is 3.5% per month on the reducing balance. The installment includes fees, insurance, tracking monitoring and maintenance. If you finish early, interest stops immediately.</p>
 </div>
 </div></div>
@@ -495,7 +498,28 @@ function card(){
  t(phoneText()+"  \u00b7  Dar es Salaam, Tanzania  \u00b7  Open 24 hours",W/2,y5+28,"700 17px "+B,"#eaf7ef","center");
  footerBand(x,W,H,y5+52,t,F,B);
  saveCanvas(c,"denis-mkopo-chap-quote-"+Date.now()+".png")}
+function cardShort(){
+ if(!last||!last.rows){toast("Enter a loan amount first");return}
+ var L=last,W=900,H=1008,m=function(v){return "TZS "+fmt2(v)};
+ var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d"),k=skin(x,W,H,"Quick car-backed loans","SUMMARY"),t=k.t,F=k.F,B=k.B;
+ var fit=function(s,a,b,px,wt,col,maxW,al){while(px>12){x.font=wt+" "+px+"px "+F;if(x.measureText(s).width<=maxW)break;px--}t(s,a,b,wt+" "+px+"px "+F,col,al)};
+ x.save();rr(x,66,210,W-132,190,26,"#0f5238");x.clip();x.fillStyle="rgba(255,211,90,.10)";x.beginPath();x.arc(W-120,230,120,0,Math.PI*2);x.fill();x.beginPath();x.arc(W-60,330,70,0,Math.PI*2);x.fill();x.restore();
+ t("MONTHLY INSTALLMENT",96,254,"700 18px "+B,"#9fd0b4");
+ fit(m(L.inst),96,326,58,"800","#ffd35a",W-192);
+ t("for "+L.n+" months at 3.50% per month, reducing balance",96,368,"400 19px "+B,"#cfe9da");
+ var tiles=[["Loan type",L.top?"Top-up":"New loan"],["Loan amount",m(L.P)],["You receive",m(L.disb)],["Repayment period",L.n+" months"],["Interest rate","3.50% per month"],["Effective rate p.a.",(FEES.rate*1200).toFixed(2)+"%"]];
+ tiles.forEach(function(q,i){var tx=66+(i%3)*260,ty=424+Math.floor(i/3)*102;rr(x,tx,ty,246,88,16,"#0d4630");t(q[0],tx+18,ty+30,"500 16px "+B,"#9fd0b4");fit(q[1],tx+18,ty+64,22,"800","#eaf7ef",212)});
+ t("Your installment already includes fees, insurance, tracking monitoring and maintenance.",W/2,656,"400 17px "+B,"#9fd0b4","center");
+ rr(x,66,690,W-132,100,20,"#0d4630");
+ t("Ready to apply?",96,732,"700 19px "+B,"#9fd0b4");
+ t(phoneText(),96,772,"800 32px "+F,"#ffd35a");
+ t("WhatsApp or call",W-96,732,"700 19px "+B,"#eaf7ef","right");t("Open 24 hours, every day",W-96,762,"400 17px "+B,"#9fd0b4","right");
+ t("Estimate only. Final terms are confirmed after valuation and approval.",W/2,830,"400 17px "+B,"#9fd0b4","center");
+ t(phoneText()+"  \u00b7  Dar es Salaam, Tanzania  \u00b7  Open 24 hours",W/2,858,"700 17px "+B,"#eaf7ef","center");
+ footerBand(x,W,H,882,t,F,B);
+ saveCanvas(c,"denis-mkopo-chap-summary-"+Date.now()+".png")}
 $("dlcard").onclick=function(){(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(card)};
+$("dlshort").onclick=function(){(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(cardShort)};
 
 /* auto-generated vehicle pictures */
 function shade(h,a){var n=parseInt(h.slice(1),16),r=Math.max(0,Math.min(255,(n>>16)+a)),g=Math.max(0,Math.min(255,((n>>8)&255)+a)),b=Math.max(0,Math.min(255,(n&255)+a));return"rgb("+r+","+g+","+b+")"}
