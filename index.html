@@ -265,6 +265,7 @@ footer .wrap.fbot{display:block;border-top:1px solid rgba(255,255,255,.15);margi
 }
 @media(max-width:600px){header .btn{white-space:nowrap;padding:10px 14px;font-size:.88rem}nav{gap:8px}.logo{font-size:1rem}}
 .dlhint{margin:6px 0 0;text-align:center}
+#dbs{font-weight:600}#dbs::before{content:"\25CF  "}#dbs.ok{color:#1a8f55}#dbs.bad{color:#c0392b}
 </style>
 </head>
 <body>
@@ -353,7 +354,7 @@ footer .wrap.fbot{display:block;border-top:1px solid rgba(255,255,255,.15);margi
 <section id="vehicles"><div class="wrap">
 <h2 data-eb="Vehicles" data-sw="Magari yanayouzwa">Vehicles for sale</h2>
 <p class="lead">Quality vehicles you can buy with cash or with our car purchase loan. Ask us about any car you see.</p>
-<div class="tools"><input id="q" type="search" placeholder="Search by name or detail" aria-label="Search vehicles"><select id="ft" aria-label="Filter by body type"><option value="">All types</option><option>Sedan</option><option>SUV</option><option>Van</option><option>Hatchback</option></select><select id="so" aria-label="Sort vehicles"><option value="">Newest first</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option></select><button class="btn sm ghost" id="savedf" type="button">&#9829; Saved (<span id="fc">0</span>)</button><span class="small" id="cnt"></span></div>
+<div class="tools"><input id="q" type="search" placeholder="Search by name or detail" aria-label="Search vehicles"><select id="ft" aria-label="Filter by body type"><option value="">All types</option><option>Sedan</option><option>SUV</option><option>Van</option><option>Hatchback</option></select><select id="so" aria-label="Sort vehicles"><option value="">Newest first</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option></select><button class="btn sm ghost" id="savedf" type="button">&#9829; Saved (<span id="fc">0</span>)</button><button class="btn sm ghost" id="postbtn" type="button">+ Post a vehicle</button><span class="small" id="cnt"></span><span class="small" id="dbs"></span></div>
 <div class="cards" id="grid"></div>
 <div class="more"><button class="btn ghost" id="vmore" type="button" hidden>Show all vehicles</button></div>
 
@@ -558,8 +559,13 @@ function upload(bucket,file){return shrink(file,1400,.8).then(function(b){var p=
 /* catalog */
 var cars=[],editId=null,photosKeep=[];
 function load(){
- if(!sb){cars=seed.slice();render();$("cfgmsg").textContent="Database not connected yet. Showing sample vehicles.";return}
- sb.from("vehicles").select("*").order("created_at",{ascending:false}).then(function(r){cars=r.data||[];render()})}
+ var d=$("dbs");function st(ok,m){d.className="small "+(ok?"ok":"bad");d.textContent=m}
+ if(!sb){cars=seed.slice();render();st(false,"Database not connected. Showing sample vehicles.");$("cfgmsg").textContent="Database not connected yet. Showing sample vehicles.";return}
+ sb.from("vehicles").select("*").order("created_at",{ascending:false}).then(function(r){
+  if(!r.error&&r.data&&r.data.length){cars=r.data;st(true,"Connected to database · "+r.data.length+" vehicle"+(r.data.length==1?"":"s"))}
+  else if(!r.error){cars=seed.slice();st(true,"Connected to database · no vehicles posted yet, showing samples")}
+  else{cars=seed.slice();st(false,"Database not reachable. Showing sample vehicles.")}
+  render()})}
 function sortIdx(){var a=cars.map(function(v,i){return i}),m=$("so").value;if(m)a.sort(function(x,y){return m==="lo"?(cars[x].price||1e18)-(cars[y].price||1e18):(cars[y].price||0)-(cars[x].price||0)});return a}
 function render(){
  var q=$("q").value.toLowerCase(),f=$("ft").value,h="",k=0;
@@ -734,6 +740,8 @@ $("thb").onclick=function(){$("th").click()};
 /* hero numbers count up */
 if(!matchMedia("(prefers-reduced-motion:reduce)").matches)document.querySelectorAll(".facts b").forEach(function(b){var m=b.textContent.match(/^([\d.]+)(.*)$/);if(!m)return;var to=parseFloat(m[1]),dec=(m[1].split(".")[1]||"").length,suf=m[2],t0=null;
  (function step(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/1200);b.textContent=(to*(1-Math.pow(1-k,3))).toFixed(dec)+suf;if(k<1)requestAnimationFrame(step)})(performance.now())});
+
+$("postbtn").onclick=function(){$("own").click()};
 </script>
 </body>
 </html>
